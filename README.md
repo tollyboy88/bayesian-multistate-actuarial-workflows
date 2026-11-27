@@ -1,17 +1,18 @@
 # Bayesian Multistate Actuarial Workflows
 
-This repository contains the statistical methodology, reproducible analyses and interactive visualisation for the paper **Bayesian Multistate Modelling of Error Propagation and Control Placement in Automated Actuarial Workflows**.
+This repository contains the statistical methodology, reproducible analyses and interactive visualisation for the paper **Bayesian Multistate Modelling and Risk-Constrained Control Placement in Automated Actuarial Workflows**.
 
 It is deliberately separate from the applied fault-injection testbed used by Paper 1. Paper 2 estimates workflow-state transition distributions, models the magnitude of persistent errors, validates interval recovery and held-out prediction, and solves a finite control-placement problem. Both papers use the same open dataset archive: [Zenodo DOI 10.5281/zenodo.22821051](https://doi.org/10.5281/zenodo.22821051).
 
 ## Main results
 
 - 6,144 stage-level transition observations from eight held-out-capable simulation worlds
-- hierarchical held-out log score 0.338 versus 1.076 for the global baseline
+- hierarchical held-out log score 0.338 versus 0.366 for simple empirical cell probabilities and 1.076 for global pooling
 - expanded 27-cell, four-parameter recovery coverage of 86.0% and 91.7% at nominal 90% and 95%, documenting modest undercoverage
 - analytic recursion within 0.000103 of Monte Carlo simulation
 - budget-feasible control placement `010101`, with mean terminal active-error probability 0.209, 99.3% posterior constraint probability and 9.0% posterior probability of optimality
 - stable ES₀.₉₉₅ ranking when predictive simulations increase from 1,000 to 10,000 per posterior draw (all-placement Spearman correlation 0.992)
+- explicit policy benchmarks for no control, validation at every stage and the optimised placement
 
 These are controlled-study results, not estimates of production insurer failure frequencies.
 

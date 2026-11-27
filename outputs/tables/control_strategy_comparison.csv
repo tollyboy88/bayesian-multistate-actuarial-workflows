@@ -1,0 +1,4 @@
+strategy,placement,controls,annual_cost,posterior_mean_silent_probability,posterior_mean_es_995,posterior_probability_risk_constraint,posterior_probability_optimal,budget_feasible,decision_feasible
+No control,000000,0,0.0,0.4432178409948307,2606684664960.215,0.04666666666666667,0.0,True,False
+Validator at every stage,111111,6,2400.0,0.14624384065155643,896930040552.1356,1.0,0.0,False,False
+Optimised placement,010101,3,1200.0,0.2085590627861614,1230514927071.0542,0.9933333333333333,0.09,True,True

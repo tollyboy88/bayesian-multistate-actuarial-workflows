@@ -2,7 +2,8 @@ import numpy as np
 import pandas as pd
 from inspect import signature
 
-from bayesian_workflow.optimise import enumerate_stage_controls
+from bayesian_workflow.diagnostics import held_out_scores
+from bayesian_workflow.optimise import control_strategy_comparison, enumerate_stage_controls
 from bayesian_workflow.recursion import terminal_distribution
 from bayesian_workflow.transition_model import HierarchicalDirichletTransitionModel
 
@@ -45,5 +46,41 @@ def test_headline_es_uses_dense_predictive_sampling_by_default():
     parameters = signature(enumerate_stage_controls).parameters
     assert parameters["posterior_draws"].default == 300
     assert parameters["samples_per_draw"].default == 10_000
+
+
+def test_held_out_comparison_includes_empirical_cell_baseline():
+    rows = []
+    for world in [1, 2, 3]:
+        for outcome in ["E", "R", "R", "R"]:
+            rows.append({
+                "world_id": world,
+                "stage": "S1_STAGE",
+                "fault_type": "F1_DATA",
+                "topology": "T1_LINEAR",
+                "state_before": "E",
+                "state_after": outcome,
+            })
+    scores = held_out_scores(pd.DataFrame(rows), [3])
+    assert set(scores.model) == {"global", "empirical_cell", "hierarchical"}
+    assert np.isfinite(scores.log_score).all()
+
+
+def test_strategy_comparison_reports_three_named_benchmarks():
+    rows = []
+    for placement in [f"{value:06b}" for value in range(64)]:
+        rows.append({
+            "placement": placement,
+            "controls": placement.count("1"),
+            "annual_cost": placement.count("1") * 400.0,
+            "posterior_mean_silent_probability": 0.5,
+            "posterior_mean_es_995": 1.0,
+            "posterior_probability_risk_constraint": 0.95,
+            "posterior_probability_optimal": 1.0 if placement == "010101" else 0.0,
+            "feasible": placement.count("1") <= 3,
+            "selected": placement == "010101",
+        })
+    comparison = control_strategy_comparison(pd.DataFrame(rows))
+    assert list(comparison.strategy) == ["No control", "Validator at every stage", "Optimised placement"]
+    assert list(comparison.placement) == ["000000", "111111", "010101"]
 
 

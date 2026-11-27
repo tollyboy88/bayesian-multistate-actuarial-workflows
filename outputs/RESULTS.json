@@ -2,6 +2,7 @@
   "observations": 6144,
   "worlds": 8,
   "hierarchical_log_score": 0.3378247752998124,
+  "empirical_cell_log_score": 0.3656334898355748,
   "global_log_score": 1.076326940612587,
   "mean_90_coverage": 0.8599537037037037,
   "mean_95_coverage": 0.9173611111111111,
@@ -15,5 +16,43 @@
   "held_out_fault_mean_log_score": 0.5415549539643053,
   "posterior_draws": 300,
   "predictive_samples_per_draw": 10000,
-  "expected_tail_observations_per_draw": 50
+  "expected_tail_observations_per_draw": 50,
+  "control_strategy_comparison": [
+    {
+      "strategy": "No control",
+      "placement": "000000",
+      "controls": 0,
+      "annual_cost": 0.0,
+      "posterior_mean_silent_probability": 0.4432178409948307,
+      "posterior_mean_es_995": 2606684664960.215,
+      "posterior_probability_risk_constraint": 0.04666666666666667,
+      "posterior_probability_optimal": 0.0,
+      "budget_feasible": true,
+      "decision_feasible": false
+    },
+    {
+      "strategy": "Validator at every stage",
+      "placement": "111111",
+      "controls": 6,
+      "annual_cost": 2400.0,
+      "posterior_mean_silent_probability": 0.14624384065155643,
+      "posterior_mean_es_995": 896930040552.1356,
+      "posterior_probability_risk_constraint": 1.0,
+      "posterior_probability_optimal": 0.0,
+      "budget_feasible": false,
+      "decision_feasible": false
+    },
+    {
+      "strategy": "Optimised placement",
+      "placement": "010101",
+      "controls": 3,
+      "annual_cost": 1200.0,
+      "posterior_mean_silent_probability": 0.2085590627861614,
+      "posterior_mean_es_995": 1230514927071.0542,
+      "posterior_probability_risk_constraint": 0.9933333333333333,
+      "posterior_probability_optimal": 0.09,
+      "budget_feasible": true,
+      "decision_feasible": true
+    }
+  ]
 }

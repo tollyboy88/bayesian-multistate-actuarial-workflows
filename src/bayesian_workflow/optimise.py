@@ -65,3 +65,29 @@ def enumerate_stage_controls(observations: pd.DataFrame, stage_cost: float = 400
     result["selected"] = False; result.loc[result.loc[feasible, "posterior_probability_optimal"].idxmax(), "selected"] = True
     result["pareto"] = result.apply(lambda r: not ((result.annual_cost <= r.annual_cost) & (result.posterior_mean_es_995 < r.posterior_mean_es_995)).any(), axis=1)
     return result.sort_values(["selected", "posterior_probability_optimal", "objective"], ascending=[False, False, True]).reset_index(drop=True)
+
+
+def control_strategy_comparison(optimisation: pd.DataFrame, budget: float = 1_200.0) -> pd.DataFrame:
+    """Extract transparent policy benchmarks from the exhaustive catalogue."""
+    selected = optimisation.loc[optimisation.selected].iloc[0]
+    choices = [
+        ("No control", "000000"),
+        ("Validator at every stage", "111111"),
+        ("Optimised placement", str(selected.placement).zfill(6)),
+    ]
+    rows = []
+    for strategy, placement in choices:
+        row = optimisation.loc[optimisation.placement.astype(str).str.zfill(6) == placement].iloc[0]
+        rows.append({
+            "strategy": strategy,
+            "placement": placement,
+            "controls": int(row.controls),
+            "annual_cost": float(row.annual_cost),
+            "posterior_mean_silent_probability": float(row.posterior_mean_silent_probability),
+            "posterior_mean_es_995": float(row.posterior_mean_es_995),
+            "posterior_probability_risk_constraint": float(row.posterior_probability_risk_constraint),
+            "posterior_probability_optimal": float(row.posterior_probability_optimal),
+            "budget_feasible": bool(row.annual_cost <= budget),
+            "decision_feasible": bool(row.feasible),
+        })
+    return pd.DataFrame(rows)

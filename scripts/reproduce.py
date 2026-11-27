@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 
 from bayesian_workflow.diagnostics import held_out_fault_cell_scores, held_out_scores, prior_sensitivity
-from bayesian_workflow.optimise import enumerate_stage_controls
+from bayesian_workflow.optimise import control_strategy_comparison, enumerate_stage_controls
 from bayesian_workflow.propagation_model import fit_markov_additive
 from bayesian_workflow.recursion import terminal_distribution
 from bayesian_workflow.simulation_study import run_recovery_study
@@ -62,6 +62,8 @@ def main() -> None:
         samples_per_draw=PREDICTIVE_SAMPLES_PER_DRAW,
     )
     write(optimisation, "control_optimisation")
+    strategy_comparison = control_strategy_comparison(optimisation)
+    write(strategy_comparison, "control_strategy_comparison")
 
     matrices = []
     for stage in sorted(observations["stage"].unique(), key=lambda value: int(value[1])):
@@ -125,6 +127,7 @@ def main() -> None:
         "observations": len(observations),
         "worlds": int(observations.world_id.nunique()),
         "hierarchical_log_score": float(scores.loc[scores.model == "hierarchical", "log_score"].iloc[0]),
+        "empirical_cell_log_score": float(scores.loc[scores.model == "empirical_cell", "log_score"].iloc[0]),
         "global_log_score": float(scores.loc[scores.model == "global", "log_score"].iloc[0]),
         "mean_90_coverage": float(recovery_summary.coverage_90.mean()),
         "mean_95_coverage": float(recovery_summary.coverage_95.mean()),
@@ -139,6 +142,7 @@ def main() -> None:
         "posterior_draws": POSTERIOR_DRAWS,
         "predictive_samples_per_draw": PREDICTIVE_SAMPLES_PER_DRAW,
         "expected_tail_observations_per_draw": int(PREDICTIVE_SAMPLES_PER_DRAW * 0.005),
+        "control_strategy_comparison": strategy_comparison.to_dict(orient="records"),
     }
     (OUTPUT / "RESULTS.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     manifest = {}

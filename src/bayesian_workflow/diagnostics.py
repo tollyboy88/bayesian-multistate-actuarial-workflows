@@ -5,16 +5,42 @@ from .transition_model import HierarchicalDirichletTransitionModel, STATES
 from .priors import DEFAULT_PRIORS
 
 
+def _empirical_cell_probabilities(train: pd.DataFrame, smoothing: float = 0.5) -> dict[tuple[str, str, str, str], np.ndarray]:
+    """Return held-out-safe cell frequencies with Jeffreys smoothing.
+
+    The estimator uses only the training worlds.  A small symmetric count keeps
+    the log score finite when a destination is absent from a training cell.
+    """
+    keys = ["stage", "fault_type", "topology", "state_before"]
+    counts = (
+        train.groupby(keys + ["state_after"], observed=True)
+        .size()
+        .unstack("state_after", fill_value=0)
+        .reindex(columns=STATES, fill_value=0)
+    )
+    return {
+        tuple(index): (row.to_numpy(float) + smoothing) / (float(row.sum()) + smoothing * len(STATES))
+        for index, row in counts.iterrows()
+    }
+
+
 def held_out_scores(observations: pd.DataFrame, holdout_worlds: list[int]) -> pd.DataFrame:
     train = observations.loc[~observations["world_id"].isin(holdout_worlds)]
     test = observations.loc[observations["world_id"].isin(holdout_worlds)]
     model = HierarchicalDirichletTransitionModel().fit(train)
     global_probs = train["state_after"].value_counts(normalize=True).reindex(STATES, fill_value=1e-9)
+    empirical_probs = _empirical_cell_probabilities(train)
     rows = []
-    for name in ["global", "hierarchical"]:
+    for name in ["global", "empirical_cell", "hierarchical"]:
         probs, outcomes = [], []
         for row in test.itertuples():
-            p = global_probs.to_numpy(float) if name == "global" else model.mean(row.stage, row.fault_type, row.topology, row.state_before)
+            if name == "global":
+                p = global_probs.to_numpy(float)
+            elif name == "empirical_cell":
+                key = (row.stage, row.fault_type, row.topology, row.state_before)
+                p = empirical_probs.get(key, global_probs.to_numpy(float))
+            else:
+                p = model.mean(row.stage, row.fault_type, row.topology, row.state_before)
             p = np.clip(p, 1e-9, 1); p = p / p.sum()
             y = STATES.index(row.state_after)
             probs.append(p); outcomes.append(y)
